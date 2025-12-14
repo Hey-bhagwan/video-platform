@@ -1,0 +1,55 @@
+version: '3.8'
+
+services:
+  redis:
+    image: redis:7-alpine
+    volumes:
+      - redis-data:/data
+
+  upload:
+    build: ./upload-service
+    environment:
+      - REDIS_URL=redis://redis:6379
+      - STORAGE_DIR=/data
+      - JWT_SECRET=supersecret_local_change
+      - ENCODE_QUEUE_NAME=encode:queue
+    volumes:
+      - ./storage:/data
+    ports:
+      - '4000:4000'
+    depends_on:
+      - redis
+
+  worker:
+    build: ./encoding-worker
+    environment:
+      - REDIS_URL=redis://redis:6379
+      - STORAGE_DIR=/data
+      - ENCODE_QUEUE_NAME=encode:queue
+    volumes:
+      - ./storage:/data
+    depends_on:
+      - redis
+      - upload
+
+  streaming:
+    build: ./streaming-server
+    environment:
+      - HLS_DIR=/data/hls
+      - JWT_SECRET=supersecret_local_change
+    volumes:
+      - ./storage:/data
+    ports:
+      - '5000:5000'
+    depends_on:
+      - worker
+
+  frontend:
+    build: ./frontend
+    ports:
+      - '3000:80'
+    depends_on:
+      - upload
+
+volumes:
+  redis-data:

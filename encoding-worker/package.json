@@ -1,0 +1,13 @@
+{
+    "name": "encoding-worker",
+    "version": "1.0.0",
+    "main": "src/worker.js",
+    "scripts": { "start": "node src/worker.js" },
+    "dependencies": {
+      "bullmq": "^1.81.0",
+      "ioredis": "^5.3.2",
+      "fs-extra": "^11.1.1",
+      "dotenv": "^16.3.1"
+    }
+  }
+  
